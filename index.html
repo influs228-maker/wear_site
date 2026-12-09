@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b172a">
+  <meta name="description" content="Загрузите фотографии своей одежды. NUIT поможет открыть новые сочетания из того, что уже есть.">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>NUIT — носите своё</title>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true"><defs>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 7-12 12-12h3m-4-4 4 4-4 4"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M20.5 12.5 12 21l-8.5-8.5C-3 6 6-1 12 6c6-7 15 0 8.5 6.5Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+  </defs></svg>
+  <header class="header"><a class="wordmark" href="#" aria-label="NUIT — главная">NUIT<span>PERSONAL WARDROBE</span></a><nav aria-label="Разделы"><a href="#wardrobe">Гардероб</a><a href="#looks">Образы</a></nav><span class="header-note">НОСИТЕ СВОЁ.</span></header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy"><span class="eyebrow">Всё, что нужно, уже у вас.</span><h1 id="hero-title">Те же вещи.<br><em>Совсем другой вы.</em></h1><p>Ваш гардероб умеет больше.<br>Просто добавьте фото — откройте новые сочетания.</p><button class="button primary" data-upload><svg><use href="#plus"/></svg>Добавить свою одежду</button><span class="hero-caption">БЕЗ АНКЕТ. БЕЗ ЛИШНИХ ШАГОВ.</span></div>
+      <div class="hero-art" aria-hidden="true"><div class="art-frame"><img src="./wardrobe.svg" alt=""><div class="art-word">the everyday<br><i>reimagined.</i></div></div><div class="art-stamp">NUIT<br><span>YOUR THINGS, NEW STORIES</span></div><span class="art-footnote">A PERSONAL COLLECTION</span></div>
+    </section>
+    <section class="closet section" id="wardrobe" aria-labelledby="closet-title">
+      <div class="section-top"><div><span class="eyebrow">Всё начинается здесь</span><h2 id="closet-title">Ваши вещи<span class="count" id="item-count">00</span></h2></div><button class="text-button" data-upload><svg><use href="#plus"/></svg>Добавить фото</button></div>
+      <input id="photos" type="file" accept="image/*" multiple hidden>
+      <button class="dropzone" id="dropzone" data-upload><span class="upload-icon"><svg><use href="#photo"/></svg><span>+</span></span><strong>Перенесите сюда свой гардероб</strong><span>Нажмите, чтобы выбрать фотографии</span><small>Можно сразу несколько · одна вещь на каждом фото</small></button>
+      <div class="photo-grid" id="photo-grid" aria-live="polite"></div>
+      <div class="closet-bottom"><p><svg><use href="#lock"/></svg>Фотографии остаются в вашем браузере.</p><span id="closet-hint">Без названий, категорий и заполнения полей.</span></div>
+    </section>
+    <section class="section looks-section" id="looks" aria-labelledby="looks-title">
+      <div class="section-top looks-top"><div><span class="eyebrow">Знакомое. По-новому.</span><h2 id="looks-title">Что наденем?</h2></div><button class="button primary" id="generate" disabled><svg><use href="#shuffle"/></svg><span>Собрать образы</span></button></div>
+      <div class="busy-panel" id="busy-panel" hidden><span class="spinner"></span><div><strong id="busy-title">Находим новые сочетания…</strong><p id="busy-message">Всё происходит на вашем устройстве.</p></div><button class="text-button" id="skip-ai">Просто перемешать</button></div>
+      <p class="result-note" id="result-note" role="status" aria-live="polite"></p>
+      <div class="result-tabs" id="result-tabs" hidden><button class="tab active" data-view="all">Новая подборка</button><button class="tab" data-view="saved">Понравившиеся <span id="saved-count">0</span></button></div>
+      <div class="looks-grid" id="looks-grid"><div class="looks-empty"><div class="empty-line"></div><p>Один гардероб.<br><em>Много возможностей.</em></p><span>Добавьте хотя бы две фотографии,<br>и здесь появятся ваши сочетания.</span></div></div>
+    </section>
+    <section class="closing"><span class="closing-star">✳</span><p>Хороший стиль —<br><em>уметь видеть новое в своём.</em></p><span>LESS SCROLLING. MORE DRESSING.</span></section>
+  </main>
+  <footer><a class="wordmark" href="#">NUIT</a><span>ВАША ОДЕЖДА. ВАШИ СОЧЕТАНИЯ.</span><button class="text-button" id="about">Как это работает</button></footer>
+  <dialog id="modal"><div id="modal-body"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Для загрузки фотографий и подбора образов включите JavaScript в браузере.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

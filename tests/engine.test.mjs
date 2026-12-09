@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../engine.js',import.meta.url),'utf8');
+const {makeLooks,signature,mapScores}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const photo=(id,kind='unknown')=>({id,kind,rgb:[40,55,80]});
+const random=()=>{let seed=23;return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};};
+const generate=(items,opts={})=>makeLooks(items,{random:random(),...opts});
+test('one photo cannot masquerade as an outfit',()=>{assert.equal(generate([photo('1')]).looks.length,0);});
+test('two photos give one unique free combination',()=>{const r=generate([photo('1'),photo('2')]);assert.equal(r.mode,'mix');assert.equal(r.looks.length,1);assert.deepEqual(new Set(r.looks[0].ids),new Set(['1','2']));});
+test('only uploaded IDs are used, with no duplicate combinations or repeated pieces',()=>{const pool=Array.from({length:9},(_,i)=>photo(String(i)));const r=generate(pool);assert.equal(r.looks.length,4);assert.equal(new Set(r.looks.map(x=>signature(x.ids))).size,r.looks.length);for(const l of r.looks){assert.ok(l.ids.every(id=>pool.some(x=>x.id===id)));assert.equal(new Set(l.ids).size,l.ids.length);}});
+test('recognized clothing forms complete bases without duplicate categories',()=>{const pool=[photo('t1','top'),photo('t2','top'),photo('b','bottom'),photo('s','shoes'),photo('o','outer')];const r=generate(pool);assert.equal(r.mode,'guided');for(const l of r.looks){const kinds=l.ids.map(id=>pool.find(x=>x.id===id).kind);assert.ok(kinds.includes('top')&&kinds.includes('bottom')&&kinds.includes('shoes'));assert.equal(kinds.filter(x=>x==='top').length,1);}});
+test('dress outfits never get trousers or a second dress',()=>{const pool=[photo('d1','dress'),photo('d2','dress'),photo('s','shoes'),photo('b','bottom')];for(const l of generate(pool).looks){assert.ok(!l.ids.includes('b'));assert.equal(l.ids.filter(x=>x.startsWith('d')).length,1);}});
+test('two dresses still allow an explicitly marked free combination',()=>{const r=generate([photo('d1','dress'),photo('d2','dress')]);assert.equal(r.mode,'mix');assert.equal(r.looks.length,1);});
+test('explicit free mode never claims recognition',()=>{const r=generate([photo('t','top'),photo('b','bottom'),photo('s','shoes')],{forceMix:true});assert.equal(r.mode,'mix');assert.ok(r.looks.every(x=>x.mode==='mix'));});
+test('new batch avoids previous combinations when alternatives exist',()=>{const pool=Array.from({length:9},(_,i)=>photo(String(i)));const first=generate(pool);const second=generate(pool,{previous:first.looks.map(x=>x.key)});assert.ok(second.looks.every(l=>!first.looks.some(f=>f.key===l.key)));});
+test('uncertain recognition remains unknown instead of guessing',()=>{assert.equal(mapScores([{kind:'top',score:.2},{kind:'bottom',score:.19}]).kind,'unknown');assert.equal(mapScores([{kind:'unknown',score:.8}]).kind,'unknown');assert.equal(mapScores([{kind:'shoes',score:.8},{kind:'top',score:.1}]).kind,'shoes');});
+test('site is static, has no category forms and uses project-relative asset paths',async()=>{const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.ok(!/<select\b|<form\b/.test(html));assert.ok(html.includes('src="./app.js"'));assert.ok(html.includes('href="./style.css"'));assert.ok(!/(?:src|href)="\/(?!\/)/.test(html));});
